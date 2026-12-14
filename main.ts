@@ -36,13 +36,7 @@ input.onButtonPressed(Button.A, function() {
     if (state === "running") {
         state = "end"
         radio.sendString("end")
-        basic.showLeds(`
-        # . . . #
-        . # . # .
-        . . # . .
-        . # . # .
-        # . . . #
-        `)
+        basic.showIcon(IconNames.No,1000)
     }
 })
 input.onButtonPressed(Button.B, function () {
