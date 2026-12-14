@@ -17,13 +17,13 @@ referenceLight = actualLight /= 5;
 basic.forever(function () {
     actualLight = input.lightLevel();
     if (state === "ready") {
-        if (referenceLight - actualLight < tresholdLight) {
+        if (referenceLight - actualLight > tresholdLight) {
             start = control.millis()
             state = "running"
+            radio.sendString("running")
             }
     }
-        radio.sendString("running")
-    })
+})
 input.onButtonPressed(Button.A, function() {
     if (state === "running") {
         state = "end"
@@ -36,16 +36,21 @@ input.onButtonPressed(Button.B, function () {
         radio.sendString("ready")
     }
 })
-radio.onReceivedString(function(receivedString: string) {
+radio.onReceivedString(function (receivedString: string) {
+    if (receivedString === "running") {
+        state = "running"
+    }
+
     if (receivedString === "end") {
         state = "end"
+    }
+
+    if (receivedString === "ready") {
+        state = "ready"
     }
 })
 basic.forever(function () {
     if (state === "end") {
-        endTime = control.millis() - start
         basic.showNumber(endTime)
-        radio.sendNumber(endTime)
     }
 })
-
