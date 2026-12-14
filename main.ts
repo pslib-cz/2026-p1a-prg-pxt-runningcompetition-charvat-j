@@ -19,6 +19,14 @@ basic.forever(function () {
     if (state === "ready") {
         if (referenceLight - actualLight > tresholdLight) {
             start = control.millis()
+
+            basic.showLeds(`
+            # . # . #
+            . # # # .
+            . . # . .
+            . # . # .
+            # . . . #
+            `)
             state = "running"
             radio.sendString("running")
             }
@@ -28,29 +36,52 @@ input.onButtonPressed(Button.A, function() {
     if (state === "running") {
         state = "end"
         radio.sendString("end")
+        basic.showLeds(`
+        # . . . #
+        . # . # .
+        . . # . .
+        . # . # .
+        # . . . #
+        `)
     }
 })
 input.onButtonPressed(Button.B, function () {
     if (state === "end") {
         state = "ready"
         radio.sendString("ready")
+        basic.showLeds(`
+        . . . . #
+        . . . # .
+        # . # . .
+        . # . . .
+        . . . . .
+        `)
     }
 })
 radio.onReceivedString(function (receivedString: string) {
-    if (receivedString === "running") {
-        state = "running"
-    }
-
     if (receivedString === "end") {
         state = "end"
+        basic.showLeds(`
+        # . . . #
+        . # . # .
+        . . # . .
+        . # . # .
+        # . . . #
+        `)
     }
 
     if (receivedString === "ready") {
         state = "ready"
+        basic.showLeds(`
+        . . . . #
+        . . . # .
+        # . # . .
+        . # . . .
+        . . . . .
+        `)
     }
 })
-basic.forever(function () {
-    if (state === "end") {
-        basic.showNumber(endTime)
-    }
+input.onButtonPressed(Button.AB, function() {
+    basic.showNumber(endTime)
 })
+
