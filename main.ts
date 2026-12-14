@@ -4,6 +4,7 @@ radio.setGroup(67); //0-255
 type States = "ready" | "running" | "end"
 let state: States = "ready"
 let start: number = 0
+let endTime : number = 0
 let actualLight: number = 0;
 let referenceLight: number = 0;
 let tresholdLight: number = 30;
@@ -19,18 +20,32 @@ basic.forever(function () {
         if (referenceLight - actualLight < tresholdLight) {
             start = control.millis()
             state = "running"
-
-        }
+            }
     }
-
-    input.onButtonPressed(Button.A, function () {
-        radio.sendValue("nahoda", randint(1, 9))
+        radio.sendString("running")
     })
-
-    radio.onReceivedValue(function (name: string, value: number) {
-        if (name === "nahoda") {
-            radio.sendValue("return", value)
-            basic.showNumber(value)
-        }
-    })
+input.onButtonPressed(Button.A, function() {
+    if (state === "running") {
+        state = "end"
+        radio.sendString("end")
+    }
 })
+input.onButtonPressed(Button.B, function () {
+    if (state === "end") {
+        state = "ready"
+        radio.sendString("ready")
+    }
+})
+radio.onReceivedString(function(receivedString: string) {
+    if (receivedString === "end") {
+        state = "end"
+    }
+})
+basic.forever(function () {
+    if (state === "end") {
+        endTime = control.millis() - start
+        basic.showNumber(endTime)
+        radio.sendNumber(endTime)
+    }
+})
+
