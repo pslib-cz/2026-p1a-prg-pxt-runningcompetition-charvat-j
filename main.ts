@@ -11,8 +11,9 @@ let tresholdLight: number = 30;
 
 for (let i = 1; i < 6; i += 1) {
     actualLight += input.lightLevel()
+    basic.pause(100)
 }
-referenceLight = actualLight /= 5;
+referenceLight = actualLight / 5;
 
 basic.forever(function () {
     actualLight = input.lightLevel();
@@ -34,9 +35,11 @@ basic.forever(function () {
 })
 input.onButtonPressed(Button.A, function() {
     if (state === "running") {
+        endTime = control.millis() - start
         state = "end"
         radio.sendString("end")
         basic.showIcon(IconNames.No,1000)
+        
     }
 })
 input.onButtonPressed(Button.B, function () {
@@ -50,10 +53,13 @@ input.onButtonPressed(Button.B, function () {
         . # . . .
         . . . . .
         `)
+        basic.pause(500)
+        basic.clearScreen()
     }
 })
 radio.onReceivedString(function (receivedString: string) {
     if (receivedString === "end") {
+        endTime = control.millis() - start
         state = "end"
         basic.showLeds(`
         # . . . #
